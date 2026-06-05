@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The 100-Riddle Mega Challenge</title>
+    <style>
+        :root {
+            --bg-color: #090d16;
+            --card-bg: #131b2e;
+            --text-color: #e2e8f0;
+            --accent-color: #d62828;
+            --accent-hover: #f77f00;
+            --success: #00b4d8;
+            --error: #ef476f;
+            --s1: #8bc34a; --s2: #4caf50; --s3: #009688; --s4: #00bcd4; --s5: #03a9f4;
+            --s6: #2196f3; --s7: #3f51b5; --s8: #9c27b0; --s9: #e91e63; --s10: #f44336;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            padding: 2.5rem 1rem;
+            background: linear-gradient(180deg, #131b2e 0%, #090d16 100%);
+            border-bottom: 3px solid var(--accent-color);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            color: #fff;
+            letter-spacing: 1px;
+            text-shadow: 0 0 15px rgba(214, 40, 40, 0.4);
+        }
+
+        p.subtitle {
+            color: #64748b;
+            margin: 0.5rem 0 0 0;
+            font-size: 1.1rem;
+        }
+
+        .game-container {
+            max-width: 700px;
+            width: 90%;
+            margin: auto;
+            padding: 2rem 0;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background-color: var(--card-bg);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        .progress-container {
+            background-color: #020617;
+            border-radius: 10px;
+            height: 12px;
+            width: 100%;
+            margin-bottom: 2rem;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, var(--accent-color), var(--accent-hover));
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .game-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+            border-left: 5px solid var(--accent-color);
+            position: relative;
+        }
+
+        .stage-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #fff;
+        }
+
+        .q-number {
+            color: #64748b;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 0.8rem;
+            font-weight: bold;
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            font-weight: 500;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            min-height: 90px;
+            color: #f1f5f9;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        input[type="text"] {
+            background-color: #090d16;
+            border: 2px solid #334155;
+            color: #fff;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 1.15rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent-hover);
+            box-shadow: 0 0 10px rgba(247, 127, 0, 0.2);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+        }
+
+        button {
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            flex: 1;
+        }
+
+        .submit-btn {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .submit-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .skip-btn {
+            background-color: transparent;
+            border: 2px solid #475569;
+            color: #94a3b8;
+        }
+
+        .skip-btn:hover {
+            background-color: #1e293b;
+            color: #fff;
+            border-color: #64748b;
+        }
+
+        .feedback {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            display: none;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .feedback.correct {
+            display: block;
+            background-color: rgba(0, 180, 216, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(0, 180, 216, 0.3);
+        }
+
+        .feedback.wrong {
+            display: block;
+            background-color: rgba(239, 71, 111, 0.15);
+            color: var(--error);
+            border: 1px solid rgba(239, 71, 111, 0.3);
+        }
+
+        .results-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .results-screen h2 {
+            font-size: 2.2rem;
+            color: #fff;
+            margin-bottom: 1rem;
+        }
+
+        .rank-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #fcbf49;
+            margin: 1.5rem 0;
+            text-shadow: 0 0 10px rgba(252, 191, 73, 0.3);
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: #334155;
+            font-size: 0.9rem;
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>The 100-Riddle Mega Challenge</h1>
+        <p class="subtitle">10 Stages. 100 Questions. Ultimate Intellectual Gauntlet.</p>
+    </header>
+
+    <div class="game-container">
+        <!-- Main Progress -->
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <!-- Live Arena -->
+        <div id="game-board">
+            <div class="stats-bar">
+                <div>Progress: <span id="score" style="color: var(--success);">0</span> / 100 Correct</div>
+                <div>Stage: <span id="stage-num" style="color: var(--accent-hover);">1 / 10</span></div>
+            </div>
+
+            <div class="game-card" id="main-card">
+                <span id="stage-badge" class="stage-badge">Stage 1</span>
+                <div class="q-number" id="q-number">Riddle 1 of 100</div>
+                <div class="question-text" id="question-text">Loading reality warp...</div>
+
+                <div class="input-group">
+                    <input type="text" id="answer-input" placeholder="Type your definitive answer here..." autocomplete="off">
+                    <div class="btn-group">
+                        <button class="skip-btn" id="skip-btn" onclick="skipQuestion()">Skip Riddle</button>
+                        <button class="submit-btn" id="submit-btn" onclick="checkAnswer()">Submit</button>
+                    </div>
+                </div>
+                <div class="feedback" id="feedback-box"></div>
+            </div>
+        </div>
+
+        <!-- Final Results Grid -->
+        <div id="results-screen" class="results-screen game-card" style="border-left: 5px solid var(--success)">
+            <h2>Gauntlet Concluded!</h2>
+            <p>Your mind has completed all 100 trials of the modern Sphinx.</p>
+            <div style="font-size: 1.4rem; margin: 1.5rem 0;">
+                Final Score: <strong id="final-score" style="color: var(--success);">0</strong> out of 100 Correct
+            </div>
+            <div class="rank-text" id="rank-display">Rank: Calculating Core...</div>
+            <button class="submit-btn" style="margin-top: 1rem; max-width: 250px;" onclick="resetGame()">Re-enter the Maze</button>
+        </div>
+    </div>
+
+    <footer>
+        The Ultimate 100 Riddle Mega Engine &copy; 2026
+    </footer>
+
+    <script>
+        const riddles = [
+            // STAGE 1: Foundations
+            { q: "What goes up but never comes down?", a: ["age", "your age", "my age"], s: 1, c: "var(--s1)" },
+            { q: "What is full of holes but still holds water?", a: ["sponge", "a sponge"], s: 1, c: "var(--s1)" },
+            { q: "What has hands but cannot clap?", a: ["clock", "a clock", "watch"], s: 1, c: "var(--s1)" },
+            { q: "What has to be broken before you can use it?", a: ["egg", "an egg"], s: 1, c: "var(--s1)" },
+            { q: "What gets wetter the more it dries?", a: ["towel", "a towel"], s: 1, c: "var(--s1)" },
+            { q: "What has a head and a tail but no body?", a: ["coin", "a coin", "penny", "quarter"], s: 1, c: "var(--s1)" },
+            { q: "Where does today come before yesterday?", a: ["dictionary", "the dictionary"], s: 1, c: "var(--s1)" },
+            { q: "What building has the most stories?", a: ["library", "the library"], s: 1, c: "var(--s1)" },
+            { q: "What has one eye but cannot see?", a: ["needle", "a needle"], s: 1, c: "var(--s1)" },
+            { q: "What belongs to you, but other people use it much more than you do?", a: ["name", "your name", "my name"], s: 1, c: "var(--s1)" },
+
+            // STAGE 2: Everyday Optics
+            { q: "What has a neck but no head?", a: ["bottle", "a bottle"], s: 2, c: "var(--s2)" },
+            { q: "What has a thumb and four fingers, but is not a hand?", a: ["glove", "a glove", "gloves"], s: 2, c: "var(--s2)" },
+            { q: "What can travel around the world while staying in a corner?", a: ["stamp", "a stamp", "postage stamp"], s: 2, c: "var(--s2)" },
+            { q: "What runs all around a backyard, yet never moves?", a: ["fence", "a fence"], s: 2, c: "var(--s2)" },
+            { q: "What has teeth but cannot bite?", a: ["comb", "a comb", "saw", "zipper"], s: 2, c: "var(--s2)" },
+            { q: "If you drop me, I'm sure to crack, but give me a smile and I'll always smile back. What am I?", a: ["mirror", "a mirror"], s: 2, c: "var(--s2)" },
+            { q: "What goes through cities and over hills, but never moves?", a: ["road", "a road", "street", "highway"], s: 2, c: "var(--s2)" },
+            { q: "What has words, but never speaks?", a: ["book", "a book"], s: 2, c: "var(--s2)" },
+            { q: "What has a spine, but no bones?", a: ["book", "a book"], s: 2, c: "var(--s2)" },
+            { q: "What can you catch, but not throw?", a: ["cold", "a cold", "cold virus", "flu"], s: 2, c: "var(--s2)" },
+
+            // STAGE 3: Word Play & Structure
+            { q: "What begins with T, finishes with T, and has T in it?", a: ["teapot", "a teapot"], s: 3, c: "var(--s3)" },
+            { q: "Which word becomes shorter when you add two letters to it?", a: ["short"], s: 3, c: "var(--s3)" },
+            { q: "What begins with an E, ends with an E, but only contains one letter?", a: ["envelope", "an envelope"], s: 3, c: "var(--s3)" },
+            { q: "What word is spelled incorrectly in every single dictionary?", a: ["incorrectly"], s: 3, c: "var(--s3)" },
+            { q: "What is found at the end of a rainbow?", a: ["w", "the letter w"], s: 3, c: "var(--s3)" },
+            { q: "Forward I am heavy, but backward I am not. What am I?", a: ["ton", "not"], s: 3, c: "var(--s3)" },
+            { q: "What 5-letter word becomes shorter when you take away two letters?", a: ["short"], s: 3, c: "var(--s3)" },
+            { q: "What letter of the alphabet has the most water?", a: ["c", "the letter c", "sea"], s: 3, c: "var(--s3)" },
+            { q: "I am a word of letters three; add two, and fewer there will be. What word am I?", a: ["few"], s: 3, c: "var(--s3)" },
+            { q: "What English word retains the same pronunciation even after you take away four of its five letters?", a: ["queue"], s: 3, c: "var(--s3)" },
+
+            // STAGE 4: Logic & Numerical Traps
+            { q: "How many months have 28 days?", a: ["12", "all of them", "twelve", "all"], s: 4, c: "var(--s4)" },
+            { q: "I am an odd number. Take away a letter and I become even. What number am I?", a: ["seven", "7"], s: 4, c: "var(--s4)" },
+            { q: "A cowboy rides into town on Friday. He stays for three days, then leaves on Friday. How did he do it?", a: ["horse", "his horse was named friday", "friday was his horse"], s: 4, c: "var(--s4)" },
+            { q: "David's parents have three sons: Snap, Crackle, and what's the name of the third son?", a: ["david"], s: 4, c: "var(--s4)" },
+            { q: "A girl has as many brothers as sisters, but each brother has only half as many brothers as sisters. How many children total?", a: ["7", "seven", "7 children"], s: 4, c: "var(--s4)" },
+            { q: "Two people are born at the exact same moment from the same mother, but they are not twins. How?", a: ["triplets", "they are triplets", "part of triplets"], s: 4, c: "var(--s4)" },
+            { q: "If there are three apples and you take away two, how many apples do you have?", a: ["2", "two"], s: 4, c: "var(--s4)" },
+            { q: "A man dies of old age on his 25th birthday. How is this possible?", a: ["leap year", "born on leap day", "february 29"], s: 4, c: "var(--s4)" },
+            { q: "What has 13 hearts, but no other organs?", a: ["deck of cards", "cards", "playing cards", "deck"], s: 4, c: "var(--s4)" },
+            { q: "How many seconds are there in a year?", a: ["12", "twelve", "january 2nd", "2nd"], s: 4, c: "var(--s4)" },
+
+            // STAGE 5: Organic & Atmospheric
+            { q: "If you feed me it gives me life, but if you give me a drink I will die. What am I?", a: ["fire", "a fire"], s: 5, c: "var(--s5)" },
+            { q: "I run smoother than any rhyme, I love to fall but cannot climb. What am I?", a: ["water", "rain", "a waterfall"], s: 5, c: "var(--s5)" },
+            { q: "What can pass through water without getting wet?", a: ["light", "sunlight", "shadow"], s: 5, c: "var(--s5)" },
+            { q: "I am lighter than a feather, yet the strongest person cannot hold me for long. What am I?", a: ["breath", "your breath", "holding breath"], s: 5, c: "var(--s5)" },
+            { q: "What can run but never walks, has a mouth but never talks?", a: ["river", "a river"], s: 5, c: "var(--s5)" },
+            { q: "What disappears the second you say its name?", a: ["silence"], s: 5, c: "var(--s5)" },
+            { q: "The more you have of it, the less you see. What is it?", a: ["darkness", "dark"], s: 5, c: "var(--s5)" },
+            { q: "Only one color, but not one size; stuck at your feet, but it never flies. What is it?", a: ["shadow", "your shadow"], s: 5, c: "var(--s5)" },
+            { q: "What builds up castles, tears down mountains, and makes men blind?", a: ["sand"], s: 5, c: "var(--s5)" },
+            { q: "What has branches, but no fruit, trunk or leaves?", a: ["bank", "a bank"], s: 5, c: "var(--s5)" },
+
+            // STAGE 6: Advanced Domesticity
+            { q: "What loses its head in the morning and gets it back at night?", a: ["pillow", "a pillow"], s: 6, c: "var(--s6)" },
+            { q: "What is clean when it's black, but dirty when it's white?", a: ["blackboard", "chalkboard"], s: 6, c: "var(--s6)" },
+            { q: "What key opens no door, but fills a room with musical chords?", a: ["piano key", "piano"], s: 6, c: "var(--s6)" },
+            { q: "What spends its time hanging around, but never wears clothes?", a: ["hanger", "coat hanger"], s: 6, c: "var(--s6)" },
+            { q: "I have no life, but I can die. What am I?", a: ["battery", "a battery"], s: 6, c: "var(--s6)" },
+            { q: "What is brown, has a head, and a tail, but no legs?", a: ["penny", "a penny", "coin"], s: 6, c: "var(--s6)" },
+            { q: "What has a bottom at the top?", a: ["legs", "your legs", "pants"], s: 6, c: "var(--s6)" },
+            { q: "What has a house, but no doors or windows, and exits only by breaking its home?", a: ["chick", "chicken", "bird", "egg"], s: 6, c: "var(--s6)" },
+            { q: "What can you hold in your left hand but not in your right hand?", a: ["right elbow", "your right elbow", "right hand"], s: 6, c: "var(--s6)" },
+            { q: "I make a loud sound when changing, and when I am changed, I am bigger but weigh less. What am I?", a: ["popcorn"], s: 6, c: "var(--s6)" },
+
+            // STAGE 7: Crafty Conditions
+            { q: "What can you keep after giving it to someone else?", a: ["your word", "word", "promise"], s: 7, c: "var(--s7)" },
+            { q: "What is so fragile that even trace whispers alter its existence?", a: ["silence", "a secret"], s: 7, c: "var(--s7)" },
+            { q: "What can fill a room but takes up zero physical space?", a: ["light", "darkness", "smell"], s: 7, c: "var(--s7)" },
+            { q: "The person who makes it has no need of it; the person who buys it has no use for it. What is it?", a: ["coffin", "a coffin", "casket"], s: 7, c: "var(--s7)" },
+            { q: "I throw out the outside and cook the inside, then I eat the outside and throw away the inside. What did I eat?", a: ["corn", "corn on the cob"], s: 7, c: "var(--s7)" },
+            { q: "A man pushes his car to a hotel and tells the owner he's bankrupt. Why?", a: ["monopoly", "playing monopoly"], s: 7, c: "var(--s7)" },
+            { q: "What cost nothing to make, but can break relationships if spent poorly?", a: ["lie", "a lie", "lies"], s: 7, c: "var(--s7)" },
+            { q: "What exists only when there is light, but direct light kills it?", a: ["shadow", "a shadow"], s: 7, c: "var(--s7)" },
+            { q: "I have no voice, yet I speak for the dead. I have no mind, yet I teach the living. What am I?", a: ["gravestone", "tombstone", "book"], s: 7, c: "var(--s7)" },
+            { q: "What never speaks, but always reflects the truth exactly?", a: ["mirror", "a mirror"], s: 7, c: "var(--s7)" },
+
+            // STAGE 8: abstract Shadows
+            { q: "What is as big as an elephant but weighs absolutely nothing?", a: ["elephant shadow", "elephants shadow", "its shadow", "shadow"], s: 8, c: "var(--s8)" },
+            { q: "You see me once in June, twice in November, but never in May. What am I?", a: ["e", "the letter e"], s: 8, c: "var(--s8)" },
+            { q: "What goes up and down but leaves no tracks or movement behind?", a: ["temperature", "scale"], s: 8, c: "var(--s8)" },
+            { q: "I am a box that holds keys without locks, yet they can unlock your soul. What am I?", a: ["piano", "a piano"], s: 8, c: "var(--s8)" },
+            { q: "What moves faster the hotter it gets, but slows down when cold?", a: ["atoms", "molecules"], s: 8, c: "var(--s8)" },
+            { q: "I have cities with no houses, rivers with no water, and terrain with no soil. What am I?", a: ["map", "a map"], s: 8, c: "var(--s8)" },
+            { q: "What goes into a birdbath but never flies, moves, or drinks?", a: ["water"], s: 8, c: "var(--s8)" },
+            { q: "What travels on its stomach all day long, yet has no legs?", a: ["snail", "slug"], s: 8, c: "var(--s8)" },
+            { q: "What runs but cannot walk, and often murmurs but never talks?", a: ["river", "a river"], s: 8, c: "var(--s8)" },
+            { q: "What has cities, but no houses; mountains, but no trees; water, but no fish?", a: ["map", "a map"], s: 8, c: "var(--s8)" },
+
+            // STAGE 9: The Lateral Vault
+            { q: "A man is trapped in a room with only two exits: an array of magnifying lenses focusing the sun to instant death, or a dragon. How does he escape?", a: ["wait until night", "wait for night", "nighttime", "go at night"], s: 9, c: "var(--s9)" },
+            { q: "First you eat me, then you get eaten by me. What am I?", a: ["fishhook", "fish hook", "hook", "bait"], s: 9, c: "var(--s9)" },
+            { q: "I am found in the depths of the earth, yet I am also in your pencil. What am I?", a: ["graphite", "lead"], s: 9, c: "var(--s9)" },
+            { q: "What can you catch, but never throw back?", a: ["cold", "a cold", "illness"], s: 9, c: "var(--s9)" },
+            { q: "What rises in the morning, stands all day, and loses its head at night?", a: ["pillow", "bed"], s: 9, c: "var(--s9)" },
+            { q: "What has 4 legs in the morning, 2 legs at noon, and 3 legs in the evening?", a: ["man", "human", "a human"], s: 9, c: "var(--s9)" },
+            { q: "The more of them you take, the more you leave behind. What are they?", a: ["footsteps", "footprints", "steps"], s: 9, c: "var(--s9)" },
+            { q: "What has one eye but cannot see, yet threads the path of fabric?", a: ["needle", "a needle"], s: 9, c: "var(--s9)" },
+            { q: "I am born small, grow massive through hunger, yet the slightest moisture turns me to dust. What am I?", a: ["fire", "flame"], s: 9, c: "var(--s9)" },
+            { q: "What is always in front of you but can’t be seen?", a: ["future", "the future"], s: 9, c: "var(--s9)" },
+
+            // STAGE 10: Existential Crypts
+            { q: "I never was, am always to be, no one ever saw me, nor ever will, and yet I am the confidence of all who live. What am I?", a: ["tomorrow"], s: 10, c: "var(--s10)" },
+            { q: "I am often held but never touched. I am always met, but never greeted. What am I?", a: ["gaze", "eye contact", "breath"], s: 10, c: "var(--s10)" },
+            { q: "A man is looking at a photograph. He says, 'Brothers and sisters I have none, but that man's father is my father's son.' Who is it?", a: ["son", "his son", "my son"], s: 10, c: "var(--s10)" },
+            { q: "What can be stolen, or given away, and you can live without me for a day, but not much longer?", a: ["heart", "sleep"], s: 10, c: "var(--s10)" },
+            { q: "What turns everything around but does not move?", a: ["mirror", "a mirror"], s: 10, c: "var(--s10)" },
+            { q: "I have no flesh, no feathers, no scales, and no bone. Yet, I have fingers and thumbs of my own. What am I?", a: ["glove", "gloves"], s: 10, c: "var(--s10)" },
+            { q: "What is orange, has a green top, and sounds exactly like a parrot?", a: ["carrot", "a carrot"], s: 10, c: "var(--s10)" },
+            { q: "I am a protector, sitting on a hand. I can pierce your skin, but help make clothes across the land. What am I?", a: ["thimble", "needle"], s: 10, c: "var(--s10)" },
+            { q: "What weigh nothing, yet you can see it. Put it in a bucket of water, and it makes it lighter?", a: ["hole", "a hole"], s: 10, c: "var(--s10)" },
+            { q: "I dance with no feet. I consume without a stomach. I bite without teeth. What am I?", a: ["fire", "wind", "water"], s: 10, c: "var(--s10)" }
+        ];
+
+        let currentIndex = 0;
+        let score = 0;
+
+        const qNumberEl = document.getElementById('q-number');
+        const questionTextEl = document.getElementById('question-text');
+        const answerInput = document.getElementById('answer-input');
+        const scoreEl = document.getElementById('score');
+        const stageNumEl = document.getElementById('stage-num');
+        const stageBadge = document.getElementById('stage-badge');
+        const progressBar = document.getElementById('progress-bar');
+        const feedbackBox = document.getElementById('feedback-box');
+        const gameBoard = document.getElementById('game-board');
+        const resultsScreen = document.getElementById('results-screen');
+        const mainCard = document.getElementById('main-card');
+
+        function loadQuestion() {
+            if (currentIndex >= riddles.length) {
+                showResults();
+                return;
+            }
+
+            feedbackBox.className = "feedback";
+            feedbackBox.textContent = "";
+            answerInput.value = "";
+            answerInput.focus();
+
+            const currentRiddle = riddles[currentIndex];
+            
+            qNumberEl.textContent = `Riddle ${currentIndex + 1} of 100`;
+            questionTextEl.textContent = currentRiddle.q;
+            stageNumEl.textContent = `${currentRiddle.s} / 10`;
+            
+            stageBadge.textContent = `Stage ${currentRiddle.s}`;
+            stageBadge.style.backgroundColor = currentRiddle.c;
+            mainCard.style.borderLeftColor = currentRiddle.c;
+
+            progressBar.style.width = `${(currentIndex / riddles.length) * 100}%`;
+        }
+
+        function checkAnswer() {
+            const userAns = answerInput.value.trim().toLowerCase();
+            if (!userAns) return;
+
+            const currentRiddle = riddles[currentIndex];
+            const isCorrect = currentRiddle.a.some(validAns => {
+                return userAns === validAns || (userAns.length > 2 && validAns.includes(userAns));
+            });
+
+            if (isCorrect) {
+                score++;
+                scoreEl.textContent = score;
+                feedbackBox.textContent = "Correct! Your cognitive synapses fired perfectly.";
+                feedbackBox.className = "feedback correct";
+            } else {
+                feedbackBox.textContent = `Incorrect. The solution key expects: "${currentRiddle.a[0]}".`;
+                feedbackBox.className = "feedback wrong";
+            }
+
+            setControlsDisabled(true);
+
+            setTimeout(() => {
+                currentIndex++;
+                setControlsDisabled(false);
+                loadQuestion();
+            }, 2000);
+        }
+
+        function skipQuestion() {
+            const currentRiddle = riddles[currentIndex];
+            feedbackBox.textContent = `Riddle bypassed. Solution: "${currentRiddle.a[0]}".`;
+            feedbackBox.className = "feedback wrong";
+
+            setControlsDisabled(true);
+
+            setTimeout(() => {
+                currentIndex++;
+                setControlsDisabled(false);
+                loadQuestion();
+            }, 1800);
+        }
+
+        function setControlsDisabled(status) {
+            document.getElementById('submit-btn').disabled = status;
+            document.getElementById('skip-btn').disabled = status;
+        }
+
+        function showResults() {
+            gameBoard.style.display = "none";
+            resultsScreen.style.display = "block";
+            progressBar.style.width = "100%";
+            document.getElementById('final-score').textContent = score;
+
+            let rank = "";
+            if (score === 100) rank = "🌌 Absolute Singularity Omnipotent";
+            else if (score >= 85) rank = "👑 High Grandmaster Logician";
+            else if (score >= 65) rank = "🧙‍♂️ Master Eldritch Decipherer";
+            else if (score >= 45) rank = "📜 Adept Puzzle Cryptographer";
+            else if (score >= 20) rank = "🔍 Everyday Town Inquirer";
+            else rank = "🍂 Blind Wanderer of Antiquity";
+
+            document.getElementById('rank-display').textContent = `Rank: ${rank}`;
+        }
+
+        function resetGame() {
+            currentIndex = 0;
+            score = 0;
+            scoreEl.textContent = score;
+            gameBoard.style.display = "block";
+            resultsScreen.style.display = "none";
+            loadQuestion();
+        }
+
+        answerInput.addEventListener("keyup", function(event) {
+            if (event.key === "Enter") {
+                checkAnswer();
+            }
+        });
+
+        loadQuestion();
+    </script>
+</body>
+</html>
